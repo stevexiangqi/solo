@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Solo Xiangqi．百兵歸一．唯帥獨尊</title>
+<style>
+  :root {
+    --bg-color: #fdf6e3;
+    --board-bg: #e6b87d;
+    --board-border: #8b5a2b;
+    --line-color: #5c3a18;
+    --primary: #d9534f;
+    --text-dark: #3e2723;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: radial-gradient(circle at center, #fffdf7 0%, #f3e5c8 100%);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .btn {
+    background: linear-gradient(180deg, #ff7043 0%, #e64a19 100%);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #bf360c, 0 6px 12px rgba(0,0,0,0.15);
+    transition: transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #bf360c; }
+  .btn-secondary { background: linear-gradient(180deg, #66bb6a 0%, #43a047 100%); box-shadow: 0 4px 0 #2e7d32; }
+  .btn-info { background: linear-gradient(180deg, #42a5f5 0%, #1e88e5 100%); box-shadow: 0 4px 0 #1565c0; }
+  .btn-warning { background: linear-gradient(180deg, #ffa726 0%, #fb8c00 100%); box-shadow: 0 4px 0 #ef6c00; }
+  .btn-gray { background: linear-gradient(180deg, #90a4ae 0%, #607d8b 100%); box-shadow: 0 4px 0 #455a64; }
+  .btn-sm { padding: 8px 14px; font-size: 14px; border-radius: 10px; }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 540px;
+    padding: 16px;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeIn 0.3s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cover-card {
+    background: #fff;
+    border: 4px solid #d49b54;
+    border-radius: 24px;
+    padding: 20px 18px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(139, 90, 43, 0.2);
+    margin-top: 8px;
+  }
+  .cover-art-box {
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 3px solid #c89656;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 15px rgba(139, 90, 43, 0.2);
+    background: #f7e4c6;
+  }
+  .cover-art-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center 45%;
+    display: block;
+  }
+  .cover-title {
+    font-size: 29px;
+    font-weight: 900;
+    color: #b71c1c;
+    text-shadow: 2px 2px 0 #ffe0b2;
+    margin: 0 0 6px 0;
+  }
+  .cover-subtitle { font-size: 14px; color: #6d4c41; margin-bottom: 18px; }
+  .cover-actions { display: flex; flex-direction: column; gap: 11px; width: 100%; }
+  .panel-box {
+    background: #fff;
+    border: 3px solid #d49b54;
+    border-radius: 20px;
+    padding: 18px;
+    width: 100%;
+    box-shadow: 0 8px 20px rgba(139, 90, 43, 0.15);
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #5c3a18;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mode-toggle { display: flex; gap: 10px; margin-bottom: 10px; }
+  .mode-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    border: 2px solid #d49b54;
+    background: #fff8e7;
+    font-weight: bold;
+    color: #5c3a18;
+    cursor: pointer;
+    text-align: center;
+  }
+  .mode-btn.selected {
+    background: #ff7043;
+    color: white;
+    border-color: #e64a19;
+  }
+  .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .level-card {
+    background: #fff8e7;
+    border: 2px solid #e0b87b;
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .level-card.crazy {
+    grid-column: span 3;
+    background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+    border-color: #e53935;
+    color: #b71c1c;
+  }
+  .level-num { font-weight: 900; font-size: 16px; }
+  .level-desc { font-size: 12px; color: #795548; margin-top: 2px; }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 10px 14px;
+    border-radius: 16px;
+    border: 2px solid #d49b54;
+    margin-bottom: 10px;
+  }
+  .stat-pill { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: #6d4c41; }
+  .stat-val { font-size: 16px; font-weight: 900; color: #d84315; }
+
+  .board-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 9 / 10;
+    background: linear-gradient(135deg, #eab978 0%, #d99b52 100%);
+    border: 6px solid #6d4019;
+    border-radius: 14px;
+    padding: 5.5%;
+    box-shadow: 0 12px 25px rgba(62, 39, 35, 0.35), inset 0 0 15px rgba(109, 64, 25, 0.4);
+  }
+  .board-svg { width: 100%; height: 100%; display: block; }
+  .grid-layer {
+    position: absolute;
+    top: 1%; left: 0.5%; width: 99%; height: 98%;
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+  }
+  .cell { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .cell.valid-target::after {
+    content: "";
+    position: absolute;
+    width: 78%; height: 78%;
+    border-radius: 50%;
+    border: 3px dashed #ff1744;
+    background: rgba(255, 23, 68, 0.22);
+    animation: pulseTarget 1s infinite;
+    z-index: 15;
+    pointer-events: none;
+  }
+  .cell.hint-from::before {
+    content: "";
+    position: absolute;
+    width: 88%; height: 88%;
+    border-radius: 50%;
+    border: 4px solid #00e676;
+    z-index: 14;
+    pointer-events: none;
+  }
+  .cell.hint-to::after {
+    content: "";
+    position: absolute;
+    width: 88%; height: 88%;
+    border-radius: 50%;
+    border: 4px solid #2979ff;
+    background: rgba(41, 121, 255, 0.25);
+    z-index: 15;
+    pointer-events: none;
+  }
+  @keyframes pulseTarget {
+    0%, 100% { transform: scale(0.95); }
+    50% { transform: scale(1.06); }
+  }
+  .piece {
+    width: 84%; height: 84%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fffdf9, #f7e1b5);
+    border: 2.5px solid #b87333;
+    box-shadow: 0 4px 0 #8c5219, 0 6px 8px rgba(0,0,0,0.35), inset 0 2px 3px #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; z-index: 10;
+    transition: transform 0.15s, filter 0.2s;
+  }
+  .piece-inner-ring {
+    width: 84%; height: 84%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(183, 28, 28, 0.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .piece-emoji { font-size: 11px; line-height: 1; margin-bottom: -2px; opacity: 0.85; }
+  .piece-char { font-size: clamp(15px, 4.2vw, 21px); font-weight: 900; color: #c62828; line-height: 1.05; }
+  .piece.is-king {
+    background: radial-gradient(circle at 30% 30%, #fffde7, #ffe082);
+    border-color: #d84315;
+    box-shadow: 0 4px 0 #bf360c, 0 6px 10px rgba(216, 67, 21, 0.4);
+  }
+  .piece.selected {
+    transform: translateY(-6px) scale(1.1);
+    box-shadow: 0 9px 0 #8c5219, 0 12px 16px rgba(0,0,0,0.4), 0 0 0 3px #ffca28;
+    z-index: 20;
+  }
+  .piece.locked {
+    background: radial-gradient(circle at 30% 30%, #eceff1, #b0bec5);
+    border-color: #607d8b;
+    box-shadow: 0 3px 0 #455a64;
+    filter: grayscale(0.85);
+  }
+  .piece.locked .piece-char { color: #455a64; }
+  .moves-badge {
+    position: absolute; top: -4px; right: -4px;
+    width: 17px; height: 17px; border-radius: 50%;
+    background: #2e7d32; color: #fff; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #fff; z-index: 12;
+  }
+  .moves-badge.one-left { background: #ef6c00; }
+  .moves-badge.zero-left { background: #546e7a; }
+
+  .game-controls { display: flex; gap: 8px; margin-top: 12px; width: 100%; max-width: 440px; }
+  .game-controls .btn { flex: 1; padding: 10px 6px; font-size: 13px; }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(30, 20, 10, 0.65); backdrop-filter: blur(3px);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-card {
+    background: #fffdf7; border: 4px solid #d49b54; border-radius: 22px;
+    padding: 22px; width: 100%; max-width: 460px; max-height: 85vh;
+    overflow-y: auto; text-align: center;
+  }
+  .rule-list { text-align: left; font-size: 14px; line-height: 1.6; padding-left: 18px; }
+  .piece-guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; margin-top: 10px; }
+  .guide-item { background: #fff3e0; padding: 8px; border-radius: 10px; font-size: 12.5px; border: 1px solid #ffe0b2; }
+  .title-badge-box { background: #fff8e1; border: 3px dashed #ff8f00; border-radius: 16px; padding: 14px; margin: 14px 0; }
+  .award-title { font-size: 24px; font-weight: 900; color: #d84315; margin: 4px 0; }
+  .mistake-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff3e0; border: 1.5px solid #ffcc80; padding: 10px 12px;
+    border-radius: 12px; margin-bottom: 8px; text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<div id="screen-cover" class="screen active">
+  <div class="cover-card">
+    <div class="cover-art-box">
+      <img src="cover.png" alt="中國象棋 Solo Chess 合體封面">
+    </div>
+    <h1 class="cover-title">Solo Xiangqi</h1>
+    <p class="cover-subtitle">百兵歸一・唯帥獨尊・</p>
+    <div class="cover-actions">
+      <button class="btn" onclick="goToSelect()">🎮 開始挑戰</button>
+      <button class="btn btn-info" onclick="openModal('modal-rules')">📖 玩法與走法介紹</button>
+      <button class="btn btn-warning" onclick="openMistakesModal()">📕 錯題重溫本 (<span id="cover-mistake-count">0</span>)</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-select" class="screen">
+  <div class="panel-box">
+    <div class="section-title">
+      <span>⏱️ 選擇遊玩模式</span>
+      <button class="btn btn-sm btn-info" onclick="openModal('modal-rules')">📖 規則</button>
+    </div>
+    <div class="mode-toggle">
+      <div id="mode-casual" class="mode-btn selected" onclick="selectMode('casual')">🧘 自由闖關（3條命）<br><small style="font-weight:normal">不限時間・錯滿3題結算封號</small></div>
+      <div id="mode-timed" class="mode-btn" onclick="selectMode('timed')">⚡ 限時挑戰（3分鐘）<br><small style="font-weight:normal">拼手速連破・結算封號</small></div>
+    </div>
+  </div>
+  <div class="panel-box">
+    <div class="section-title">
+      <span>🎯 選擇難度關卡</span>
+      <span style="font-size:13px; color:#d84315;">歷史答對：<b id="total-solved-display">0</b> 題</span>
+    </div>
+    <div id="level-grid" class="level-grid"></div>
+  </div>
+  <div style="display:flex; gap:10px; width:100%;">
+    <button class="btn btn-gray" style="flex:1" onclick="showScreen('screen-cover')">🏠 返回封面</button>
+    <button class="btn btn-warning" style="flex:1" onclick="openMistakesModal()">📕 錯題重溫 (<span id="select-mistake-count">0</span>)</button>
+  </div>
+</div>
+<div id="screen-game" class="screen">
+  <div class="top-bar">
+    <div class="stat-pill"><span>關卡難度</span><span class="stat-val" id="hud-level">Level 1</span></div>
+    <div class="stat-pill"><span>剩餘生命</span><span class="stat-val" id="hud-lives">❤️❤️❤️</span></div>
+    <div class="stat-pill"><span>本輪答對</span><span class="stat-val" id="hud-solved" style="color:#2e7d32;">0</span></div>
+    <div class="stat-pill"><span>剩餘時間</span><span class="stat-val" id="hud-timer">∞</span></div>
+  </div>
+
+  <div class="board-wrapper">
+    <svg class="board-svg" viewBox="0 0 800 900">
+      <g stroke="#5c3a18" stroke-width="3">
+        <line x1="0" y1="0" x2="800" y2="0"/><line x1="0" y1="100" x2="800" y2="100"/>
+        <line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="300" x2="800" y2="300"/>
+        <line x1="0" y1="400" x2="800" y2="400"/><line x1="0" y1="500" x2="800" y2="500"/>
+        <line x1="0" y1="600" x2="800" y2="600"/><line x1="0" y1="700" x2="800" y2="700"/>
+        <line x1="0" y1="800" x2="800" y2="800"/><line x1="0" y1="900" x2="800" y2="900"/>
+        <line x1="0" y1="0" x2="0" y2="900"/><line x1="800" y1="0" x2="800" y2="900"/>
+        <line x1="100" y1="0" x2="100" y2="400"/><line x1="100" y1="500" x2="100" y2="900"/>
+        <line x1="200" y1="0" x2="200" y2="400"/><line x1="200" y1="500" x2="200" y2="900"/>
+        <line x1="300" y1="0" x2="300" y2="400"/><line x1="300" y1="500" x2="300" y2="900"/>
+        <line x1="400" y1="0" x2="400" y2="400"/><line x1="400" y1="500" x2="400" y2="900"/>
+        <line x1="500" y1="0" x2="500" y2="400"/><line x1="500" y1="500" x2="500" y2="900"/>
+        <line x1="600" y1="0" x2="600" y2="400"/><line x1="600" y1="500" x2="600" y2="900"/>
+        <line x1="700" y1="0" x2="700" y2="400"/><line x1="700" y1="500" x2="700" y2="900"/>
+        <line x1="300" y1="0" x2="500" y2="200"/><line x1="500" y1="0" x2="300" y2="200"/>
+        <line x1="300" y1="700" x2="500" y2="900"/><line x1="500" y1="700" x2="300" y2="900"/>
+      </g>
+      <text x="200" y="465" font-size="42" font-family="KaiTi, STKaiti, serif" fill="#5c3a18" text-anchor="middle" font-weight="bold">楚 河</text>
+      <text x="600" y="465" font-size="42" font-family="KaiTi, STKaiti, serif" fill="#5c3a18" text-anchor="middle" font-weight="bold">漢 界</text>
+    </svg>
+    <div class="grid-layer" id="board-grid"></div>
+  </div>
+
+  <div class="game-controls">
+    <button class="btn btn-gray" onclick="undoMove()">↩️ 悔棋</button>
+    <button class="btn btn-warning" onclick="restartCurrentPuzzle()">🔄 重玩本局</button>
+    <button class="btn btn-info" onclick="showHint()">💡 提示</button>
+    <button class="btn" onclick="skipOrAbandonPuzzle()">⏭️ 放棄本題</button>
+  </div>
+  <div style="margin-top:8px; width:100%; max-width:440px; display:flex; justify-content:space-between;">
+    <button class="btn btn-sm btn-gray" onclick="quitToMenu()">⬅️ 返回選關</button>
+    <span id="review-badge" style="display:none; background:#ffeb3b; padding:4px 10px; border-radius:10px; font-size:12px; font-weight:bold;">📕 錯題重溫模式</span>
+  </div>
+</div>
+
+<div id="modal-rules" class="modal-overlay">
+  <div class="modal-card">
+    <h2 style="margin-top:0; color:#b71c1c;">📖 玩法與規則說明</h2>
+    <ul class="rule-list">
+      <li><b>步步必吃：</b>每次移動<b>必須吃掉</b>另一隻棋子，不能空步移動。</li>
+      <li><b>最多吃 2 次：</b>每隻棋子初始右上角均為 <b>2</b>（代表最多可吃 2 次）。吃滿 2 次會變成<b>灰色並鎖定</b>，只能等待被吃。</li>
+      <li><b>帥必須留到最後：</b>若場上有「帥」，其他棋子<b>絕對不能吃掉帥</b>，最終必須只剩下「帥」1 隻才算過關。</li>
+      <li><b>三條命連闖制：</b>答對自動進入下一題累積分數；放棄本題會扣 1 命並收錄進錯題本，錯滿 3 條即結算成績並頒發專屬稱號！</li>
+    </ul>
+    <div class="piece-guide-grid">
+      <div class="guide-item"><b>👑 帥：</b>九宮格內直橫走 1 步（不可被吃）。</div>
+      <div class="guide-item"><b>🏰 車：</b>直線或橫線任意格，不可越過棋子。</div>
+      <div class="guide-item"><b>🐴 馬：</b>走「日」字，前進方向有棋會「蹩馬腿」。</div>
+      <div class="guide-item"><b>💣 炮：</b>必須隔著剛好 1 隻棋子（炮架）吃子。</div>
+      <div class="guide-item"><b>🐘 相：</b>走「田」字，不可過河，中心有棋會「塞象眼」。</div>
+      <div class="guide-item"><b>🛡️ 士：</b>僅限九宮格內斜走 1 步。</div>
+      <div class="guide-item" style="grid-column: span 2;"><b>⚔️ 兵：</b>未過河（下半部）只能向前 1 步；過河後（上半部）可向前、左、右走 1 步。</div>
+    </div>
+    <button class="btn" style="margin-top:16px; width:100%;" onclick="closeModal('modal-rules')">我明白了！</button>
+  </div>
+</div>
+
+<div id="modal-result" class="modal-overlay">
+  <div class="modal-card">
+    <div id="result-emoji" style="font-size: 50px;">🎉</div>
+    <h2 id="result-heading" style="margin:6px 0; color:#b71c1c;">最終戰績結算</h2>
+    <p id="result-stats" style="font-size:15px; margin:4px 0;">本輪連續答對：<b>0</b> 題</p>
+    <div class="title-badge-box">
+      <div style="font-size:12px; color:#8d6e63; font-weight:bold;">🏆 系統頒發專屬封號 🏆</div>
+      <div class="award-title" id="result-title-name">張良傳人</div>
+      <div id="result-title-desc" style="font-size:13.5px; color:#5d4037;">運籌帷幄之中，決勝千里之外！</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-secondary" id="btn-next-puzzle" onclick="nextPuzzle()">🔄 再開一局（3 條命）</button>
+      <button class="btn btn-gray" onclick="closeModal('modal-result'); quitToMenu();">🏠 返回關卡選擇</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-mistakes" class="modal-overlay">
+  <div class="modal-card">
+    <h2 style="margin-top:0; color:#e65100;">📕 錯題重溫本</h2>
+    <p style="font-size:13px; color:#6d4c41;">放棄或限時未解出的殘局都會收錄在此，隨時回來一雪前恥！</p>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-gray" style="flex:1;" onclick="clearMistakes()">🗑️ 清空紀錄</button>
+      <button class="btn" style="flex:1;" onclick="closeModal('modal-mistakes')">關閉</button>
+    </div>
+  </div>
+</div>
+<script>
+const PIECE_META = {
+  K: { char: '帥', emoji: '👑', name: '帥' },
+  R: { char: '車', emoji: '🏰', name: '車' },
+  H: { char: '馬', emoji: '🐴', name: '馬' },
+  C: { char: '炮', emoji: '💣', name: '炮' },
+  E: { char: '相', emoji: '🐘', name: '相' },
+  A: { char: '士', emoji: '🛡️', name: '士' },
+  P: { char: '兵', emoji: '⚔️', name: '兵' }
+};
+
+const TITLES = [
+  { name: '楚河路人甲', desc: '剛踏上棋盤，連炮架都還在找說明書。' },
+  { name: '河界吃瓜群眾', desc: '觀棋不語真君子，但你好像連自己都看不太懂。' },
+  { name: '塞象眼大師', desc: '專精於在自家象前面放一顆棋，主打一個穩守。' },
+  { name: '蹩馬腿專業戶', desc: '馬兒表示：不是我不跑，是前面真的塞車了。' },
+  { name: '送炮小先鋒', desc: '每次出擊都像在幫對面做年終盤點。' },
+  { name: '殘局摸魚王', desc: '棋局可以輸，下午茶的節奏不能亂。' },
+  { name: '九宮格釘子戶', desc: '死守老巢不挪窩，房東看了都流淚。' },
+  { name: '過河卒勇者', desc: '明知山有虎，偏向虎山行，回頭是不可能的。' },
+  { name: '士角喝茶客', desc: '斜著走兩步就累了，人生何必太緊繃。' },
+  { name: '棋攤算命師', desc: '嘴上說這步妙不可言，手上已經準備悔棋。' },
+  { name: '張良傳人', desc: '運籌帷幄之中，算盡每一步吃子節奏。' },
+  { name: '韓信點兵將', desc: '多多益善，殘局排兵布陣信手拈來。' },
+  { name: '臥龍算子', desc: '靜觀棋局如看星象，一步殺機早已寫好。' },
+  { name: '鬼谷殘局客', desc: '逆向推演如呼吸，連鎖吃子毫無破綻。' },
+  { name: '棋壇掃地僧', desc: '表面平平無奇，實則把整盤棋算穿了。' },
+  { name: '赤壁火攻帥', desc: '連環引爆吃子鏈，對手連渣都不剩。' },
+  { name: '楚漢霸王尊', desc: '唯我獨尊留帥座，全場棋子皆為臣。' },
+  { name: '紫禁弈聖', desc: '步步為營登峰造極，棋盤就是你的江山。' },
+  { name: '天機棋神', desc: '算無遺策、神鬼莫測，殘局已成定局。' },
+  { name: '獨孤求敗棋仙', desc: '棋盤已空唯留帥，天下何人可與弈？' }
+];
+
+const LEVELS = [
+  { id: 1, name: 'Level 1', desc: '2 隻棋子', minP: 2, maxP: 2 },
+  { id: 2, name: 'Level 2', desc: '3 隻棋子', minP: 3, maxP: 3 },
+  { id: 3, name: 'Level 3', desc: '4 隻棋子', minP: 4, maxP: 4 },
+  { id: 4, name: 'Level 4', desc: '5 隻棋子', minP: 5, maxP: 5 },
+  { id: 5, name: 'Level 5', desc: '6 隻棋子', minP: 6, maxP: 6 },
+  { id: 6, name: 'Level 6', desc: '7 隻棋子', minP: 7, maxP: 7 },
+  { id: 7, name: 'Level 7', desc: '8 隻棋子', minP: 8, maxP: 8 },
+  { id: 8, name: 'Level 8', desc: '9 隻棋子', minP: 9, maxP: 9 },
+  { id: 9, name: 'Level 9', desc: '10 隻棋子', minP: 10, maxP: 10 },
+  { id: 10, name: 'Level 10', desc: '11 隻棋子', minP: 11, maxP: 11 },
+  { id: 11, name: 'Crazy Mode', desc: '20 - 25 隻極限燒腦', minP: 20, maxP: 25, crazy: true }
+];
+
+const STORAGE_KEY = 'solo_chess_hk_save_v3';
+let saveData = loadSaveData();
+let currentMode = 'casual';
+let currentLevel = LEVELS[0];
+let currentPuzzle = null;
+let boardState = [];
+let historyStack = [];
+let selectedPos = null;
+let validTargets = [];
+let hintMove = null;
+let sessionSolved = 0;
+let livesLeft = 3;
+let timerInterval = null;
+let remainingSeconds = 180;
+let isReviewMode = false;
+let currentReviewId = null;
+
+function loadSaveData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        totalSolved: parsed.totalSolved || 0,
+        mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : []
+      };
+    }
+  } catch (e) {}
+  return { totalSolved: 0, mistakes: [] };
+}
+
+function persistSaveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {}
+  updateMistakeCounts();
+  const totalEl = document.getElementById('total-solved-display');
+  if (totalEl) totalEl.textContent = saveData.totalSolved;
+}
+
+function updateMistakeCounts() {
+  const c = saveData.mistakes.length;
+  const el1 = document.getElementById('cover-mistake-count');
+  const el2 = document.getElementById('select-mistake-count');
+  if (el1) el1.textContent = c;
+  if (el2) el2.textContent = c;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function goToSelect() {
+  renderLevelGrid();
+  updateMistakeCounts();
+  document.getElementById('total-solved-display').textContent = saveData.totalSolved;
+  showScreen('screen-select');
+}
+
+function selectMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-casual').classList.toggle('selected', mode === 'casual');
+  document.getElementById('mode-timed').classList.toggle('selected', mode === 'timed');
+}
+
+function renderLevelGrid() {
+  const grid = document.getElementById('level-grid');
+  grid.innerHTML = '';
+  LEVELS.forEach(lv => {
+    const card = document.createElement('div');
+    card.className = 'level-card' + (lv.crazy ? ' crazy' : '');
+    card.innerHTML = `<div class="level-num">${lv.crazy ? '🔥 ' + lv.name : lv.name}</div><div class="level-desc">${lv.desc}</div>`;
+    card.onclick = () => startLevel(lv);
+    grid.appendChild(card);
+  });
+}
+const VALID_ADVISOR_SPOTS = [[7,3],[7,5],[8,4],[9,3],[9,5]];
+const VALID_ELEPHANT_SPOTS = [[5,2],[5,6],[7,0],[7,4],[7,8],[9,2],[9,6]];
+
+function inBounds(r, c) { return r >= 0 && r < 10 && c >= 0 && c < 9; }
+function inPalace(r, c) { return c >= 3 && c <= 5 && r >= 7 && r <= 9; }
+function isValidAdvisorPos(r, c) { return VALID_ADVISOR_SPOTS.some(([ar, ac]) => ar === r && ac === c); }
+function isValidElephantPos(r, c) { return VALID_ELEPHANT_SPOTS.some(([er, ec]) => er === r && ec === c); }
+function cloneBoard(b) { return b.map(row => row.map(cell => cell ? { ...cell } : null)); }
+
+function getCaptureTargets(board, r, c) {
+  const piece = board[r][c];
+  if (!piece || piece.captures >= 2) return [];
+  const targets = [];
+  const addIfCapturable = (tr, tc) => {
+    if (!inBounds(tr, tc)) return;
+    const target = board[tr][tc];
+    if (!target || target.type === 'K') return;
+    targets.push([tr, tc]);
+  };
+
+  if (piece.type === 'K') {
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (inPalace(nr, nc)) addIfCapturable(nr, nc);
+    });
+  } else if (piece.type === 'A') {
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr,dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (isValidAdvisorPos(nr, nc)) addIfCapturable(nr, nc);
+    });
+  } else if (piece.type === 'E') {
+    [[2,2],[2,-2],[-2,2],[-2,-2]].forEach(([dr,dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (!isValidElephantPos(nr, nc)) return;
+      if (board[r + dr/2][c + dc/2]) return;
+      addIfCapturable(nr, nc);
+    });
+  } else if (piece.type === 'H') {
+    [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(([dr,dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (!inBounds(nr, nc)) return;
+      const legR = Math.abs(dr) === 2 ? r + dr/2 : r;
+      const legC = Math.abs(dc) === 2 ? c + dc/2 : c;
+      if (board[legR][legC]) return;
+      addIfCapturable(nr, nc);
+    });
+  } else if (piece.type === 'R') {
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => {
+      let nr = r + dr, nc = c + dc;
+      while (inBounds(nr, nc)) {
+        if (board[nr][nc]) { addIfCapturable(nr, nc); break; }
+        nr += dr; nc += dc;
+      }
+    });
+  } else if (piece.type === 'C') {
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => {
+      let nr = r + dr, nc = c + dc, jumped = false;
+      while (inBounds(nr, nc)) {
+        if (board[nr][nc]) {
+          if (!jumped) jumped = true;
+          else { addIfCapturable(nr, nc); break; }
+        }
+        nr += dr; nc += dc;
+      }
+    });
+  } else if (piece.type === 'P') {
+    addIfCapturable(r - 1, c);
+    if (r <= 4) { addIfCapturable(r, c - 1); addIfCapturable(r, c + 1); }
+  }
+  return targets;
+}
+
+function getAllMoves(board) {
+  const moves = [];
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 9; c++) {
+      const p = board[r][c];
+      if (!p || p.captures >= 2) continue;
+      getCaptureTargets(board, r, c).forEach(([tr, tc]) => moves.push({ fr: r, fc: c, tr, tc }));
+    }
+  }
+  return moves;
+}
+
+function pickRandomVictimType(r, c) {
+  const pool = ['R', 'R', 'R', 'R', 'H', 'H', 'H', 'H', 'C', 'C', 'C', 'C'];
+  if (isValidAdvisorPos(r, c)) pool.push('A');
+  if (isValidElephantPos(r, c)) pool.push('E');
+  if (r <= 6) pool.push('P');
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function getReverseOrigins(board, r, c, type) {
+  const origins = [];
+  const addEmpty = (or, oc) => { if (inBounds(or, oc) && !board[or][oc]) origins.push([or, oc]); };
+
+  if (type === 'K') {
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => {
+      if (inPalace(r + dr, c + dc)) addEmpty(r + dr, c + dc);
+    });
+  } else if (type === 'A') {
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr,dc]) => {
+      if (isValidAdvisorPos(r + dr, c + dc)) addEmpty(r + dr, c + dc);
+    });
+  } else if (type === 'E') {
+    [[2,2],[2,-2],[-2,2],[-2,-2]].forEach(([dr,dc]) => {
+      const or = r + dr, oc = c + dc;
+      if (isValidElephantPos(or, oc) && !board[or][oc] && !board[r + dr/2][c + dc/2]) origins.push([or, oc]);
+    });
+  } else if (type === 'H') {
+    [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(([dr,dc]) => {
+      const or = r - dr, oc = c - dc;
+      if (!inBounds(or, oc) || board[or][oc]) return;
+      const legR = Math.abs(dr) === 2 ? or + dr/2 : or;
+      const legC = Math.abs(dc) === 2 ? oc + dc/2 : oc;
+      if (!board[legR][legC]) origins.push([or, oc]);
+    });
+  } else if (type === 'R') {
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => {
+      let or = r + dr, oc = c + dc;
+      while (inBounds(or, oc) && !board[or][oc]) { origins.push([or, oc]); or += dr; oc += dc; }
+    });
+  } else if (type === 'C') {
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => {
+      let cr = r + dr, cc = c + dc, screenFound = false;
+      while (inBounds(cr, cc)) {
+        if (board[cr][cc]) {
+          if (!screenFound) screenFound = true;
+          else break;
+        } else if (screenFound) {
+          origins.push([cr, cc]);
+        }
+        cr += dr; cc += dc;
+      }
+    });
+  } else if (type === 'P') {
+    if (r + 1 <= 6) addEmpty(r + 1, c);
+    if (r <= 4) { addEmpty(r, c - 1); addEmpty(r, c + 1); }
+  }
+  return origins;
+}
+
+function generateSolvablePuzzle(level) {
+  const targetPieces = level.minP + Math.floor(Math.random() * (level.maxP - level.minP + 1));
+
+  for (let attempt = 0; attempt < 120; attempt++) {
+    const board = Array.from({ length: 10 }, () => Array(9).fill(null));
+    const solution = [];
+
+    const kingChance = targetPieces <= 4 ? 0.25 : 0.85;
+    const useKing = Math.random() < kingChance;
+    let startR, startC, startType;
+
+    if (useKing) {
+      startType = 'K';
+      startR = 7 + Math.floor(Math.random() * 3);
+      startC = 3 + Math.floor(Math.random() * 3);
+    } else {
+      const endTypes = ['R', 'R', 'H', 'H', 'C', 'A', 'E'];
+      startType = endTypes[Math.floor(Math.random() * endTypes.length)];
+      if (startType === 'A') {
+        [startR, startC] = VALID_ADVISOR_SPOTS[Math.floor(Math.random() * VALID_ADVISOR_SPOTS.length)];
+      } else if (startType === 'E') {
+        [startR, startC] = VALID_ELEPHANT_SPOTS[Math.floor(Math.random() * VALID_ELEPHANT_SPOTS.length)];
+      } else {
+        startR = Math.floor(Math.random() * 8) + 1;
+        startC = Math.floor(Math.random() * 9);
+      }
+    }
+
+    board[startR][startC] = { type: startType, used: 0 };
+    let count = 1;
+    let stuck = 0;
+
+    while (count < targetPieces && stuck < 250) {
+      const candidates = [];
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (board[r][c] && board[r][c].used < 2) candidates.push({ r, c, p: board[r][c] });
+        }
+      }
+      if (!candidates.length) break;
+
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const origins = getReverseOrigins(board, chosen.r, chosen.c, chosen.p.type);
+      if (!origins.length) { stuck++; continue; }
+
+      const [or, oc] = origins[Math.floor(Math.random() * origins.length)];
+      const victimType = pickRandomVictimType(chosen.r, chosen.c);
+
+      board[or][oc] = { type: chosen.p.type, used: chosen.p.used + 1 };
+      board[chosen.r][chosen.c] = { type: victimType, used: 0 };
+      solution.unshift({ fr: or, fc: oc, tr: chosen.r, tc: chosen.c });
+
+      count++;
+      stuck = 0;
+    }
+
+    if (count === targetPieces) {
+      const playableBoard = Array.from({ length: 10 }, () => Array(9).fill(null));
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (board[r][c]) {
+            playableBoard[r][c] = { type: board[r][c].type, captures: 0 };
+          }
+        }
+      }
+      return {
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        level, initialBoard: playableBoard, solution
+      };
+    }
+  }
+
+  const fallback = Array.from({ length: 10 }, () => Array(9).fill(null));
+  fallback[6][2] = { type: 'R', captures: 0 };
+  fallback[6][5] = { type: 'H', captures: 0 };
+  fallback[4][6] = { type: 'C', captures: 0 };
+  return {
+    id: 'fallback-' + Date.now(), level, initialBoard: fallback,
+    solution: [{ fr: 6, fc: 5, tr: 4, tc: 6 }, { fr: 6, fc: 2, tr: 6, tc: 5 }]
+  };
+}
+function updateLivesDisplay() {
+  const el = document.getElementById('hud-lives');
+  if (!el) return;
+  if (isReviewMode) { el.textContent = '重溫模式'; return; }
+  el.textContent = '❤️'.repeat(Math.max(0, livesLeft)) + '🖤'.repeat(Math.max(0, 3 - livesLeft));
+}
+
+function showQuickToast(msg) {
+  let toast = document.getElementById('quick-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'quick-toast';
+    toast.style.cssText = 'position:fixed; top:15%; left:50%; transform:translateX(-50%); background:rgba(46,125,50,0.95); color:#fff; padding:10px 22px; border-radius:20px; font-weight:bold; font-size:15px; z-index:999; box-shadow:0 6px 16px rgba(0,0,0,0.25); transition:opacity 0.25s; pointer-events:none; text-align:center;';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 1200);
+}
+
+function startLevel(level) {
+  currentLevel = level; isReviewMode = false; currentReviewId = null; sessionSolved = 0; livesLeft = 3;
+  stopTimer();
+  if (currentMode === 'timed') { remainingSeconds = 180; startTimer(); }
+  else { document.getElementById('hud-timer').textContent = '∞'; }
+  updateLivesDisplay();
+  loadPuzzle(generateSolvablePuzzle(level));
+  showScreen('screen-game');
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    remainingSeconds--;
+    updateTimerDisplay();
+    if (remainingSeconds <= 0) {
+      stopTimer();
+      recordCurrentAsMistake();
+      showResultModal(false, '⏰ 時間到！限時挑戰結算');
+    }
+  }, 1000);
+}
+
+function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+function updateTimerDisplay() {
+  const m = Math.floor(Math.max(0, remainingSeconds) / 60);
+  const s = Math.max(0, remainingSeconds) % 60;
+  document.getElementById('hud-timer').textContent = `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function loadPuzzle(puzzle) {
+  currentPuzzle = puzzle;
+  boardState = cloneBoard(puzzle.initialBoard);
+  historyStack = []; selectedPos = null; validTargets = []; hintMove = null;
+  document.getElementById('hud-level').textContent = isReviewMode ? '錯題重溫' : puzzle.level.name;
+  document.getElementById('hud-solved').textContent = sessionSolved;
+  document.getElementById('review-badge').style.display = isReviewMode ? 'inline-block' : 'none';
+  updateLivesDisplay();
+  renderBoard();
+}
+
+function renderBoard() {
+  const grid = document.getElementById('board-grid');
+  grid.innerHTML = '';
+
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 9; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      if (validTargets.some(([tr, tc]) => tr === r && tc === c)) cell.classList.add('valid-target');
+      if (hintMove) {
+        if (hintMove.fr === r && hintMove.fc === c) cell.classList.add('hint-from');
+        if (hintMove.tr === r && hintMove.tc === c) cell.classList.add('hint-to');
+      }
+      cell.onclick = () => handleCellClick(r, c);
+
+      const p = boardState[r][c];
+      if (p) {
+        const meta = PIECE_META[p.type];
+        const left = 2 - p.captures;
+        const pieceEl = document.createElement('div');
+        pieceEl.className = 'piece' + (p.type === 'K' ? ' is-king' : '') + (left <= 0 ? ' locked' : '');
+        if (selectedPos && selectedPos[0] === r && selectedPos[1] === c) pieceEl.classList.add('selected');
+        const badgeCls = left === 1 ? ' one-left' : (left <= 0 ? ' zero-left' : '');
+        pieceEl.innerHTML = `
+          <div class="moves-badge${badgeCls}">${Math.max(0, left)}</div>
+          <div class="piece-inner-ring">
+            <span class="piece-emoji">${meta.emoji}</span>
+            <span class="piece-char">${meta.char}</span>
+          </div>`;
+        cell.appendChild(pieceEl);
+      }
+      grid.appendChild(cell);
+    }
+  }
+}
+function handleCellClick(r, c) {
+  hintMove = null;
+  if (selectedPos && validTargets.some(([tr, tc]) => tr === r && tc === c)) {
+    const [fr, fc] = selectedPos;
+    historyStack.push(cloneBoard(boardState));
+    const attacker = boardState[fr][fc];
+    boardState[r][c] = { type: attacker.type, captures: attacker.captures + 1 };
+    boardState[fr][fc] = null;
+    selectedPos = null; validTargets = [];
+    renderBoard();
+    checkWinOrStuck();
+    return;
+  }
+
+  const clicked = boardState[r][c];
+  if (clicked && clicked.captures < 2) {
+    if (selectedPos && selectedPos[0] === r && selectedPos[1] === c) {
+      selectedPos = null; validTargets = [];
+    } else {
+      selectedPos = [r, c]; validTargets = getCaptureTargets(boardState, r, c);
+    }
+  } else {
+    selectedPos = null; validTargets = [];
+  }
+  renderBoard();
+}
+
+function checkWinOrStuck() {
+  let count = 0;
+  for (let r = 0; r < 10; r++) for (let c = 0; c < 9; c++) if (boardState[r][c]) count++;
+
+  if (count === 1) {
+    sessionSolved++;
+    saveData.totalSolved++;
+    if (isReviewMode && currentReviewId) {
+      saveData.mistakes = saveData.mistakes.filter(m => m.id !== currentReviewId);
+    }
+    persistSaveData();
+    document.getElementById('hud-solved').textContent = sessionSolved;
+
+    if (isReviewMode) {
+      showResultModal(true, '🎉 錯題復仇成功！');
+    } else {
+      showQuickToast(`✅ 漂亮！已連破 ${sessionSolved} 題，自動進入下一題！`);
+      setTimeout(() => loadPuzzle(generateSolvablePuzzle(currentLevel)), 450);
+    }
+    return;
+  }
+
+  if (getAllMoves(boardState).length === 0) {
+    showQuickToast('⚠️ 已無可吃之子！可按「↩️ 悔棋」或「⏭️ 放棄本題」');
+  }
+}
+
+function undoMove() {
+  if (!historyStack.length) return;
+  boardState = historyStack.pop();
+  selectedPos = null; validTargets = []; hintMove = null;
+  renderBoard();
+}
+
+function restartCurrentPuzzle() {
+  if (!currentPuzzle) return;
+  boardState = cloneBoard(currentPuzzle.initialBoard);
+  historyStack = []; selectedPos = null; validTargets = []; hintMove = null;
+  renderBoard();
+}
+
+function findWinningStep(board, piecesLeft) {
+  if (piecesLeft === 1) return true;
+  const moves = getAllMoves(board);
+  for (const m of moves) {
+    const nextB = cloneBoard(board);
+    const attacker = nextB[m.fr][m.fc];
+    nextB[m.tr][m.tc] = { type: attacker.type, captures: attacker.captures + 1 };
+    nextB[m.fr][m.fc] = null;
+    if (findWinningStep(nextB, piecesLeft - 1)) return m;
+  }
+  return null;
+}
+
+function showHint() {
+  let count = 0;
+  for (let r = 0; r < 10; r++) for (let c = 0; c < 9; c++) if (boardState[r][c]) count++;
+  let step = count <= 12 ? findWinningStep(boardState, count) : null;
+  if (!step && currentPuzzle && currentPuzzle.solution) {
+    const allNow = getAllMoves(boardState);
+    step = currentPuzzle.solution.find(s =>
+      allNow.some(m => m.fr === s.fr && m.fc === s.fc && m.tr === s.tr && m.tc === s.tc)
+    ) || allNow[0];
+  }
+  if (!step) {
+    alert('目前棋盤已走入死胡同，請按「↩️ 悔棋」或「🔄 重玩本局」再試一次！');
+    return;
+  }
+  hintMove = step;
+  selectedPos = [step.fr, step.fc];
+  validTargets = getCaptureTargets(boardState, step.fr, step.fc);
+  renderBoard();
+}
+function skipOrAbandonPuzzle() {
+  if (isReviewMode) { quitToMenu(); return; }
+  recordCurrentAsMistake();
+  livesLeft--;
+  updateLivesDisplay();
+
+  if (livesLeft <= 0) {
+    stopTimer();
+    showResultModal(sessionSolved > 0, '💔 3 條生命已用盡！最終戰績結算');
+  } else {
+    showQuickToast(`💔 放棄本題（已存錯題本），還剩 ${livesLeft} 條命！`);
+    setTimeout(() => loadPuzzle(generateSolvablePuzzle(currentLevel)), 450);
+  }
+}
+
+function recordCurrentAsMistake() {
+  if (!currentPuzzle || isReviewMode) return;
+  if (saveData.mistakes.some(m => m.id === currentPuzzle.id)) return;
+  saveData.mistakes.unshift({
+    id: currentPuzzle.id, levelName: currentPuzzle.level.name,
+    date: new Date().toLocaleDateString('zh-HK'),
+    initialBoard: cloneBoard(currentPuzzle.initialBoard), solution: currentPuzzle.solution
+  });
+  if (saveData.mistakes.length > 30) saveData.mistakes.pop();
+  persistSaveData();
+}
+
+function showResultModal(success, headingText) {
+  document.getElementById('result-emoji').textContent = sessionSolved >= 5 ? '👑' : (sessionSolved >= 1 ? '🎉' : '😅');
+  document.getElementById('result-heading').textContent = headingText;
+  document.getElementById('result-stats').innerHTML = `本輪連續答對：<b>${sessionSolved}</b> 題｜歷史總答對：<b>${saveData.totalSolved}</b> 題`;
+
+  let minIdx = 0, maxIdx = 5;
+  if (sessionSolved === 0) { minIdx = 0; maxIdx = 5; }
+  else if (sessionSolved <= 2) { minIdx = 6; maxIdx = 9; }
+  else if (sessionSolved <= 5) { minIdx = 10; maxIdx = 14; }
+  else { minIdx = 15; maxIdx = 19; }
+
+  const idx = minIdx + Math.floor(Math.random() * (maxIdx - minIdx + 1));
+  const titleObj = TITLES[idx];
+  document.getElementById('result-title-name').textContent = `「${titleObj.name}」`;
+  document.getElementById('result-title-desc').textContent = titleObj.desc;
+
+  const nextBtn = document.getElementById('btn-next-puzzle');
+  nextBtn.style.display = isReviewMode ? 'none' : 'inline-flex';
+  nextBtn.textContent = '🔄 再開一局（3 條命）';
+  openModal('modal-result');
+}
+
+function nextPuzzle() {
+  closeModal('modal-result');
+  startLevel(currentLevel);
+}
+
+function quitToMenu() { stopTimer(); goToSelect(); }
+
+function openMistakesModal() {
+  const card = document.querySelector('#modal-mistakes .modal-card');
+  let listBox = document.getElementById('mistakes-list-box');
+  if (!listBox) {
+    listBox = document.createElement('div');
+    listBox.id = 'mistakes-list-box';
+    listBox.style.margin = '12px 0';
+    card.insertBefore(listBox, card.lastElementChild);
+  }
+  listBox.innerHTML = saveData.mistakes.length ? '' : '<p style="color:#8d6e63; padding:16px 0;">目前沒有錯題紀錄，繼續保持！</p>';
+  saveData.mistakes.forEach(m => {
+    const row = document.createElement('div');
+    row.className = 'mistake-item';
+    row.innerHTML = `<div><b>${m.levelName}</b><br><small style="color:#795548">${m.date}</small></div>
+      <button class="btn btn-sm btn-secondary">⚔️ 重溫</button>`;
+    row.querySelector('button').onclick = () => {
+      closeModal('modal-mistakes'); stopTimer(); currentMode = 'casual';
+      isReviewMode = true; currentReviewId = m.id;
+      document.getElementById('hud-timer').textContent = '∞';
+      loadPuzzle({ id: m.id, level: { name: m.levelName }, initialBoard: m.initialBoard, solution: m.solution });
+      showScreen('screen-game');
+    };
+    listBox.appendChild(row);
+  });
+  openModal('modal-mistakes');
+}
+
+function clearMistakes() {
+  if (!confirm('確定要清空所有錯題紀錄嗎？')) return;
+  saveData.mistakes = [];
+  persistSaveData();
+  openMistakesModal();
+}
+
+updateMistakeCounts();
+</script>
+</body>
+</html>
