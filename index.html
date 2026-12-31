@@ -177,17 +177,43 @@
     position: relative;
     width: 100%;
     max-width: 440px;
+    /* 針對 iPad Safari 強化比例鎖定 */
     aspect-ratio: 9 / 10;
+    height: auto;
     background: linear-gradient(135deg, #eab978 0%, #d99b52 100%);
     border: 6px solid #6d4019;
     border-radius: 14px;
-    padding: 5.5%;
+    /* 改為無 padding，統一由內部絕對定位計算 */
+    padding: 0;
     box-shadow: 0 12px 25px rgba(62, 39, 35, 0.35), inset 0 0 15px rgba(109, 64, 25, 0.4);
+    overflow: hidden;
   }
-  .board-svg { width: 100%; height: 100%; display: block; }
+
+  /* 針對不完全支援 aspect-ratio 的舊版 iPadOS 備援 */
+  @supports not (aspect-ratio: 9 / 10) {
+    .board-wrapper::before {
+      content: "";
+      display: block;
+      padding-top: 111.11%;
+    }
+  }
+
+  /* 統一 SVG 與格子層的內距：左右留 5.55% (半格)，上下留 5% (半格) */
+  .board-svg {
+    position: absolute;
+    top: 5%;
+    left: 5.555%;
+    width: 88.888%;
+    height: 90%;
+    display: block;
+  }
+
   .grid-layer {
     position: absolute;
-    top: 1%; left: 0.5%; width: 99%; height: 98%;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     display: grid;
     grid-template-columns: repeat(9, 1fr);
     grid-template-rows: repeat(10, 1fr);
